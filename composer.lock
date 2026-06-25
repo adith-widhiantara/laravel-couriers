@@ -4,8 +4,65 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e0aeee8a2e04e60ab54e485356fef0c9",
+    "content-hash": "266a07f229487ca35b18b16244be88ee",
     "packages": [
+        {
+            "name": "adithwidhiantara/crud",
+            "version": "13.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/adith-widhiantara/crud.git",
+                "reference": "fc6ad884488ee84b8c64d90d3533802c1b190bf7"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/adith-widhiantara/crud/zipball/fc6ad884488ee84b8c64d90d3533802c1b190bf7",
+                "reference": "fc6ad884488ee84b8c64d90d3533802c1b190bf7",
+                "shasum": ""
+            },
+            "require": {
+                "illuminate/database": "^11.0|^12.0|^13.0",
+                "illuminate/http": "^11.0|^12.0|^13.0",
+                "illuminate/pagination": "^11.0|^12.0|^13.0",
+                "illuminate/routing": "^11.0|^12.0|^13.0",
+                "illuminate/support": "^11.0|^12.0|^13.0",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "laravel/pint": "dev-main",
+                "orchestra/testbench": "^9.0",
+                "phpbench/phpbench": "^1.4",
+                "phpunit/phpunit": "^11.5"
+            },
+            "type": "package",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Adithwidhiantara\\Crud\\CrudServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Adithwidhiantara\\Crud\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Adith Widhiantara"
+                }
+            ],
+            "description": "Generate Simple CRUD",
+            "support": {
+                "issues": "https://github.com/adith-widhiantara/crud/issues",
+                "source": "https://github.com/adith-widhiantara/crud/tree/13.0.0"
+            },
+            "time": "2026-05-08T06:49:44+00:00"
+        },
         {
             "name": "brick/math",
             "version": "0.14.8",

@@ -1,58 +1,171 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Couriers API
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API untuk manajemen data Kurir (Courier) berbasis Laravel 13, menggunakan package [`adithwidhiantara/crud`](https://github.com/adith-widhiantara/crud) untuk scaffolding CRUD otomatis.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Requirements
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Docker & Docker Compose (Laravel Sail)
+- PHP 8.3+
+- MySQL 8.x
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
+# 1. Clone repositori
+git clone <repo-url>
+cd laravel-couriers
 
-php artisan boost:install
+# 2. Copy environment file
+cp .env.example .env
+
+# 3. Install dependencies via Sail
+docker run --rm -v $(pwd):/app composer:latest install --ignore-platform-reqs
+
+# 4. Jalankan Sail
+./vendor/bin/sail up -d
+
+# 5. Generate application key
+./vendor/bin/sail artisan key:generate
+
+# 6. Jalankan migration
+./vendor/bin/sail artisan migrate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Skema Database
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Tabel `couriers`:
 
-## Code of Conduct
+| Kolom        | Tipe                      | Keterangan                        |
+|--------------|---------------------------|-----------------------------------|
+| `id`         | bigint (PK, auto-inc)     | Primary key                       |
+| `name`       | varchar(150)              | Nama lengkap kurir                |
+| `phone`      | varchar(20), unique       | Nomor telepon                     |
+| `email`      | varchar(255), unique      | Alamat email                      |
+| `level`      | tinyint unsigned          | Level kurir (1–5)                 |
+| `status`     | enum(active, inactive)    | Status aktif, default: `active`   |
+| `created_at` | timestamp                 | Tanggal registrasi                |
+| `updated_at` | timestamp                 | Tanggal pembaruan terakhir        |
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## API Endpoints
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Base URL: `http://localhost/api`
 
-## License
+| Method   | Endpoint            | Deskripsi                    |
+|----------|---------------------|------------------------------|
+| `GET`    | `/couriers`         | Daftar kurir (paginasi)      |
+| `POST`   | `/couriers`         | Tambah kurir baru            |
+| `GET`    | `/couriers/{id}`    | Detail kurir                 |
+| `PUT`    | `/couriers/{id}`    | Update data kurir            |
+| `DELETE` | `/couriers/{id}`    | Hapus kurir                  |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## Query Parameters — GET /api/couriers
+
+### Pagination
+
+```
+GET /api/couriers?per_page=10&page=1
+```
+
+### Sorting
+
+Default sort: **nama (A–Z)**. Override dengan `?sort=`:
+
+```
+GET /api/couriers?sort=created_at      # urutkan berdasarkan tanggal registrasi (ASC)
+GET /api/couriers?sort=-created_at     # urutkan berdasarkan tanggal registrasi (DESC)
+GET /api/couriers?sort=-name           # urutkan nama Z–A
+```
+
+Kolom yang bisa di-sort: `name`, `created_at`
+
+### Pencarian
+
+```
+GET /api/couriers?search=budi
+```
+
+Mencari di kolom `name`, `email`, dan `phone`.
+
+### Filter Level
+
+```
+GET /api/couriers?filter[level][]=2&filter[level][]=3
+```
+
+Mengembalikan hanya kurir dengan level 2 atau 3.
+
+---
+
+## Request Body — POST & PUT
+
+```json
+{
+    "name": "Budi Santoso",
+    "phone": "081234567890",
+    "email": "budi@example.com",
+    "level": 2,
+    "status": "active"
+}
+```
+
+| Field    | Wajib | Aturan Validasi                          |
+|----------|-------|------------------------------------------|
+| `name`   | ✓     | string, max 150 karakter                 |
+| `phone`  | ✓     | string, max 20 karakter, unique          |
+| `email`  | ✓     | format email valid, max 255 karakter, unique |
+| `level`  | ✓     | integer, antara 1–5                      |
+| `status` |       | `active` atau `inactive` (default: `active`) |
+
+---
+
+## Menjalankan Tests
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+Tests menggunakan SQLite in-memory sehingga tidak memerlukan database terpisah.
+
+```
+Tests:    16 passed (46 assertions)
+```
+
+### Cakupan Test
+
+| Test                                               | Skenario yang Diuji                                  |
+|----------------------------------------------------|------------------------------------------------------|
+| `test_can_get_list_of_couriers`                    | Index mengembalikan respons 200 dengan struktur data |
+| `test_index_returns_paginated_results`             | Paginasi berfungsi sesuai `per_page`                 |
+| `test_index_default_sort_by_name`                  | Urutan default adalah nama A–Z                       |
+| `test_index_can_sort_by_created_at`                | Override sort ke `created_at`                        |
+| `test_index_can_search_courier_by_name`            | Pencarian nama via `?search=`                        |
+| `test_index_can_filter_by_level`                   | Filter level via `?filter[level][]=`                 |
+| `test_can_store_new_courier`                       | Simpan kurir baru & verifikasi di database           |
+| `test_store_validates_required_fields`             | Validasi field wajib                                 |
+| `test_store_validates_level_between_1_and_5`       | Validasi level di luar rentang 1–5                   |
+| `test_store_validates_unique_email_and_phone`      | Validasi duplikat email & telepon                    |
+| `test_can_show_detail_courier`                     | Show mengembalikan data kurir lengkap                |
+| `test_can_update_courier`                          | Update & verifikasi perubahan di database            |
+| `test_update_allows_same_email_and_phone_for_same_courier` | Update tanpa konflik unique pada data sendiri |
+| `test_can_delete_courier`                          | Hapus & verifikasi data hilang dari database         |
+
+---
+
+## Package yang Digunakan
+
+[`adithwidhiantara/crud`](https://github.com/adith-widhiantara/crud) — Laravel CRUD Generator yang menyediakan:
+
+- `BaseCrudController` — abstract controller dengan method `index`, `store`, `show`, `update`, `destroy`, `bulk`
+- `BaseCrudService` — service layer dengan dukungan pagination, search, filter, dan sorting dinamis
+- `CrudModel` — base model dengan konfigurasi kolom via `filterableColumns()`, `searchableColumns()`, `sortableColumns()`
+- Auto-discovery routes — controller yang extend `BaseCrudController` otomatis terdaftar sebagai `apiResource`
